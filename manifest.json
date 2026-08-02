@@ -1,0 +1,671 @@
+<!DOCTYPE html>
+<html lang="sr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<title>Lista za kupovinu</title>
+<meta name="description" content="Lista za kupovinu namirnica za domaćinstvo">
+<meta name="theme-color" content="#33503f">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Lista">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=IBM+Plex+Mono:wght@400;500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --counter:#dbe2d1;
+    --counter-shadow:#c3ccb6;
+    --paper:#f1e3c3;
+    --paper-2:#e8d7ac;
+    --ink:#2c2418;
+    --ink-soft:#5c5240;
+    --pine:#33503f;
+    --pine-dark:#233a2c;
+    --paprika:#b23a2e;
+    --paprika-dark:#8c2c22;
+    --gold:#a9822e;
+    --tape:#a9c0ab;
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    background:
+      radial-gradient(circle at 20% 10%, var(--counter) 0%, var(--counter) 40%, var(--counter-shadow) 100%);
+    min-height:100vh;
+    font-family:'Inter',system-ui,sans-serif;
+    color:var(--ink);
+    display:flex;
+    justify-content:center;
+    padding:28px 14px 60px;
+  }
+  .app{
+    width:100%;
+    max-width:420px;
+  }
+
+  /* ---------- washi tape ---------- */
+  .tape{
+    width:120px;
+    height:34px;
+    margin:0 auto -18px;
+    position:relative;
+    z-index:3;
+    background:repeating-linear-gradient(45deg, var(--tape) 0 6px, #b8ccb9 6px 12px);
+    opacity:.85;
+    transform:rotate(-3deg);
+    box-shadow:0 2px 4px rgba(0,0,0,.15);
+    border-left:1px solid rgba(255,255,255,.4);
+    border-right:1px solid rgba(255,255,255,.4);
+  }
+
+  /* ---------- receipt card ---------- */
+  .receipt{
+    position:relative;
+    background:var(--paper);
+    box-shadow:0 18px 34px -14px rgba(35,58,44,.45), 0 2px 0 rgba(0,0,0,.05);
+    padding:0 22px 22px;
+  }
+  .scallop-top, .scallop-bottom{
+    height:14px;
+    background-image:radial-gradient(circle at 10px 7px, var(--counter) 7px, transparent 7.5px);
+    background-size:20px 14px;
+    background-position:-4px 0;
+  }
+  .scallop-bottom{ transform:scaleY(-1); }
+
+  header.head{
+    padding:16px 0 14px;
+    text-align:center;
+    border-bottom:2px dashed var(--gold);
+    margin-bottom:16px;
+  }
+  .stamp{
+    display:inline-block;
+    font-family:'Archivo Black',sans-serif;
+    font-size:20px;
+    letter-spacing:.5px;
+    color:#f1e6c8;
+    background:var(--pine);
+    padding:8px 16px;
+    transform:rotate(-1.2deg);
+    box-shadow:0 3px 0 var(--pine-dark);
+  }
+  .sub{
+    margin-top:10px;
+    font-size:12.5px;
+    color:var(--ink-soft);
+    font-style:italic;
+  }
+
+  h2.section-title{
+    font-family:'IBM Plex Mono',monospace;
+    font-size:11px;
+    text-transform:uppercase;
+    letter-spacing:1.5px;
+    color:var(--pine-dark);
+    margin:18px 0 8px;
+    display:flex;
+    align-items:center;
+    gap:8px;
+  }
+  h2.section-title::after{
+    content:"";
+    flex:1;
+    border-bottom:1px dotted var(--gold);
+  }
+
+  /* ---------- add form ---------- */
+  .add-form{
+    display:grid;
+    grid-template-columns:1fr 72px 88px;
+    gap:8px;
+  }
+  .add-form select, .add-form input{
+    font-family:'Inter',sans-serif;
+    font-size:14px;
+    padding:9px 8px;
+    border:1.5px solid var(--paper-2);
+    background:#fbf5e5;
+    border-radius:3px;
+    color:var(--ink);
+    outline:none;
+    width:100%;
+  }
+  .add-form select:focus, .add-form input:focus{
+    border-color:var(--pine);
+  }
+  .btn-add-full{
+    grid-column:1 / -1;
+    margin-top:2px;
+  }
+  button{
+    font-family:'Inter',sans-serif;
+    font-weight:600;
+    font-size:13.5px;
+    cursor:pointer;
+    border:none;
+    border-radius:3px;
+    padding:10px 12px;
+  }
+  button:focus-visible, select:focus-visible, input:focus-visible{
+    outline:2px solid var(--pine-dark);
+    outline-offset:1px;
+  }
+  .btn-primary{
+    background:var(--pine);
+    color:#f1e6c8;
+    width:100%;
+  }
+  .btn-primary:hover{ background:var(--pine-dark); }
+  .btn-primary:disabled{
+    background:#b9c2ac;
+    cursor:not-allowed;
+  }
+
+  /* ---------- list ---------- */
+  .list{
+    list-style:none;
+    margin:6px 0 0;
+    padding:0;
+  }
+  .row{
+    display:grid;
+    grid-template-columns:22px 1fr auto 24px;
+    align-items:center;
+    gap:8px;
+    padding:9px 0;
+    border-bottom:1px dotted #c9b98a;
+  }
+  .row:last-child{ border-bottom:none; }
+  .chk{
+    width:18px;
+    height:18px;
+    border:2px solid var(--pine);
+    border-radius:3px;
+    background:transparent;
+    display:inline-flex;
+    align-items:center;
+    justify-content:center;
+    cursor:pointer;
+    padding:0;
+    flex-shrink:0;
+  }
+  .chk.checked{ background:var(--pine); }
+  .chk.checked::after{
+    content:"";
+    width:9px;
+    height:5px;
+    border-left:2px solid var(--paper);
+    border-bottom:2px solid var(--paper);
+    transform:rotate(-45deg) translate(0,-1px);
+  }
+  .item-name{
+    font-size:14.5px;
+    color:var(--ink);
+    overflow:hidden;
+    text-overflow:ellipsis;
+    white-space:nowrap;
+  }
+  .item-qty{
+    font-family:'IBM Plex Mono',monospace;
+    font-size:13.5px;
+    color:var(--pine-dark);
+    font-weight:600;
+    white-space:nowrap;
+  }
+  .row.done .item-name{
+    text-decoration:line-through;
+    text-decoration-color:var(--paprika);
+    text-decoration-thickness:2px;
+    color:var(--ink-soft);
+    opacity:.6;
+  }
+  .row.done .item-qty{ opacity:.5; }
+  .del{
+    background:none;
+    color:var(--paprika);
+    font-size:17px;
+    line-height:1;
+    padding:2px 4px;
+    font-weight:700;
+  }
+  .del:hover{ color:var(--paprika-dark); }
+
+  .empty{
+    text-align:center;
+    padding:22px 6px;
+    color:var(--ink-soft);
+    font-size:13.5px;
+    font-style:italic;
+  }
+
+  /* ---------- add-new-item toggle ---------- */
+  .toggle-new{
+    background:none;
+    color:var(--pine-dark);
+    font-size:13px;
+    padding:6px 0;
+    text-decoration:underline;
+    text-decoration-style:dotted;
+  }
+  .new-item-box{
+    display:none;
+    gap:8px;
+    margin-top:8px;
+  }
+  .new-item-box.open{ display:flex; }
+  .new-item-box input{ flex:1; }
+  .new-item-box button{
+    background:var(--gold);
+    color:#fff;
+    white-space:nowrap;
+  }
+  .hint{
+    font-size:11.5px;
+    color:var(--ink-soft);
+    margin-top:6px;
+    display:none;
+  }
+  .hint.open{ display:block; }
+
+  /* ---------- footer ---------- */
+  footer.foot{
+    margin-top:20px;
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:10px;
+    font-size:12px;
+    color:var(--ink-soft);
+  }
+  .foot-actions{ display:flex; gap:8px; }
+  .btn-ghost{
+    background:none;
+    border:1.5px solid var(--gold);
+    color:var(--pine-dark);
+    font-size:11.5px;
+    padding:7px 9px;
+  }
+  .btn-ghost:hover{ background:rgba(169,130,46,.12); }
+
+  .toast{
+    position:fixed;
+    left:50%;
+    bottom:22px;
+    transform:translateX(-50%) translateY(20px);
+    background:var(--pine-dark);
+    color:#f1e6c8;
+    font-size:13px;
+    padding:10px 16px;
+    border-radius:5px;
+    opacity:0;
+    transition:opacity .25s ease, transform .25s ease;
+    pointer-events:none;
+    z-index:50;
+    max-width:90vw;
+    text-align:center;
+  }
+  .toast.show{
+    opacity:1;
+    transform:translateX(-50%) translateY(0);
+  }
+
+  .loading{
+    text-align:center;
+    padding:40px 10px;
+    color:var(--ink-soft);
+    font-size:13px;
+  }
+
+  @media (prefers-reduced-motion:no-preference){
+    .row{ animation:slideIn .18s ease; }
+  }
+  @keyframes slideIn{
+    from{ opacity:0; transform:translateY(-4px); }
+    to{ opacity:1; transform:translateY(0); }
+  }
+</style>
+</head>
+<body>
+
+<div class="app">
+  <div class="tape"></div>
+  <div class="receipt">
+    <div class="scallop-top"></div>
+
+    <header class="head">
+      <span class="stamp">LISTA ZA KUPOVINU</span>
+      <div class="sub">namirnice za domaćinstvo — dodaj, otkači, ponesi na pijacu</div>
+    </header>
+
+    <h2 class="section-title">Dodaj na listu</h2>
+    <div class="add-form">
+      <select id="selName" aria-label="Namirnica"></select>
+      <input id="inQty" type="number" min="0" step="0.1" placeholder="Kol." aria-label="Količina">
+      <select id="selUnit" aria-label="Jedinica">
+        <option value="Kom">Kom</option>
+        <option value="KG">KG</option>
+        <option value="Litar">Litar</option>
+      </select>
+      <button id="btnAdd" class="btn-primary btn-add-full" disabled>Dodaj na listu</button>
+    </div>
+
+    <button id="toggleNew" class="toggle-new">+ Nema je na listi? Dodaj novu namirnicu</button>
+    <div id="newItemBox" class="new-item-box">
+      <input id="inNewItem" type="text" placeholder="Naziv namirnice, npr. Ajvar" maxlength="40">
+      <button id="btnNewItem">Dodaj u listu</button>
+    </div>
+    <div id="newItemHint" class="hint">Nova namirnica će se odmah pojaviti u padajućem meniju iznad.</div>
+
+    <h2 class="section-title">Za kupiti</h2>
+    <div id="listWrap">
+      <div class="loading">Učitavam listu…</div>
+    </div>
+
+    <footer class="foot">
+      <span id="stats">0 stavki</span>
+      <div class="foot-actions">
+        <button id="btnClearDone" class="btn-ghost">Ukloni kupljene</button>
+        <button id="btnClearAll" class="btn-ghost">Obriši sve</button>
+      </div>
+    </footer>
+
+    <div class="scallop-bottom"></div>
+  </div>
+</div>
+
+<div id="toast" class="toast"></div>
+
+<script>
+// Samostalna verzija skladišta (localStorage) - zamena za Claude window.storage,
+// da aplikacija radi nezavisno, van Claude okruženja.
+window.storage = {
+  get: function(key){
+    return new Promise(function(resolve, reject){
+      try{
+        var raw = localStorage.getItem(key);
+        if(raw === null){ reject(new Error('not found')); return; }
+        resolve({ key: key, value: raw, shared: false });
+      }catch(e){ reject(e); }
+    });
+  },
+  set: function(key, value){
+    return new Promise(function(resolve, reject){
+      try{
+        localStorage.setItem(key, value);
+        resolve({ key: key, value: value, shared: false });
+      }catch(e){ reject(e); }
+    });
+  },
+  delete: function(key){
+    return new Promise(function(resolve){
+      localStorage.removeItem(key);
+      resolve({ key: key, deleted: true, shared: false });
+    });
+  },
+  list: function(prefix){
+    return new Promise(function(resolve){
+      var keys = [];
+      for(var i=0;i<localStorage.length;i++){
+        var k = localStorage.key(i);
+        if(!prefix || k.indexOf(prefix) === 0) keys.push(k);
+      }
+      resolve({ keys: keys, prefix: prefix, shared: false });
+    });
+  }
+};
+
+if('serviceWorker' in navigator){
+  window.addEventListener('load', function(){
+    navigator.serviceWorker.register('service-worker.js').catch(function(){});
+  });
+}
+
+(function(){
+  var DEFAULT_ITEMS = [
+    "Pileće grudi","Pileći batak","Pileća krilca","Pileća leđa","Piletina - celo pile",
+    "Svinjski but","Svinjska vrat","Mleveno meso","Goveđe meso","Slanina","Šunka",
+    "Kobasice","Riba","Jaja",
+    "Mleko","Jogurt","Kisela pavlaka","Pavlaka za kuvanje","Sir","Kajmak","Maslac",
+    "Hleb","Žu Žu pecivo","Lepinja","Kifle","Tost hleb","Brašno","Šećer","So",
+    "Ulje","Sirće","Pirinač","Testenina","Griz",
+    "Krompir","Luk","Beli luk","Šargarepa","Paradajz","Krastavac","Paprika",
+    "Brokoli","Karfiol","Kupus","Zelena salata","Spanać","Tikvice","Patlidžan",
+    "Pečurke","Grašak","Boranija",
+    "Jabuke","Banane","Pomorandže","Limun","Grožđe","Kruške","Breskve",
+    "Kafa","Čaj","Voda","Sok","Pivo","Vino",
+    "Čokolada","Keks","Med","Džem","Grickalice",
+    "Deterdžent za veš","Deterdžent za sudove","Toalet papir","Ubrusi","Sredstvo za čišćenje"
+  ];
+
+  var els = {
+    selName: document.getElementById('selName'),
+    inQty: document.getElementById('inQty'),
+    selUnit: document.getElementById('selUnit'),
+    btnAdd: document.getElementById('btnAdd'),
+    toggleNew: document.getElementById('toggleNew'),
+    newItemBox: document.getElementById('newItemBox'),
+    inNewItem: document.getElementById('inNewItem'),
+    btnNewItem: document.getElementById('btnNewItem'),
+    newItemHint: document.getElementById('newItemHint'),
+    listWrap: document.getElementById('listWrap'),
+    stats: document.getElementById('stats'),
+    btnClearDone: document.getElementById('btnClearDone'),
+    btnClearAll: document.getElementById('btnClearAll'),
+    toast: document.getElementById('toast')
+  };
+
+  var masterItems = [];
+  var shoppingList = [];
+  var storageReady = false;
+
+  function showToast(msg){
+    els.toast.textContent = msg;
+    els.toast.classList.add('show');
+    clearTimeout(showToast._t);
+    showToast._t = setTimeout(function(){ els.toast.classList.remove('show'); }, 2200);
+  }
+
+  function sortUnique(arr){
+    var seen = {};
+    var out = [];
+    arr.forEach(function(name){
+      var key = name.trim().toLowerCase();
+      if(!key || seen[key]) return;
+      seen[key] = true;
+      out.push(name.trim());
+    });
+    out.sort(function(a,b){ return a.localeCompare(b,'sr'); });
+    return out;
+  }
+
+  async function loadData(){
+    try{
+      var res = await window.storage.get('master-items', false);
+      masterItems = res ? JSON.parse(res.value) : DEFAULT_ITEMS.slice();
+    }catch(e){
+      masterItems = DEFAULT_ITEMS.slice();
+      try{ await window.storage.set('master-items', JSON.stringify(masterItems), false); }catch(e2){}
+    }
+    try{
+      var res2 = await window.storage.get('shopping-list', false);
+      shoppingList = res2 ? JSON.parse(res2.value) : [];
+    }catch(e){
+      shoppingList = [];
+    }
+    storageReady = true;
+    renderSelect();
+    renderList();
+  }
+
+  async function saveMaster(){
+    try{ await window.storage.set('master-items', JSON.stringify(masterItems), false); }
+    catch(e){ showToast('Čuvanje nije uspelo, pokušaj ponovo.'); }
+  }
+  async function saveList(){
+    try{ await window.storage.set('shopping-list', JSON.stringify(shoppingList), false); }
+    catch(e){ showToast('Čuvanje nije uspelo, pokušaj ponovo.'); }
+  }
+
+  function renderSelect(){
+    var current = els.selName.value;
+    els.selName.innerHTML = '';
+    var placeholder = document.createElement('option');
+    placeholder.value = '';
+    placeholder.textContent = '— izaberi namirnicu —';
+    els.selName.appendChild(placeholder);
+    masterItems.forEach(function(name){
+      var opt = document.createElement('option');
+      opt.value = name;
+      opt.textContent = name;
+      els.selName.appendChild(opt);
+    });
+    if(masterItems.indexOf(current) !== -1) els.selName.value = current;
+    validateAddButton();
+  }
+
+  function renderList(){
+    els.listWrap.innerHTML = '';
+    if(shoppingList.length === 0){
+      var empty = document.createElement('div');
+      empty.className = 'empty';
+      empty.textContent = 'Lista je prazna. Dodaj prvu namirnicu iznad.';
+      els.listWrap.appendChild(empty);
+    } else {
+      var ul = document.createElement('ul');
+      ul.className = 'list';
+      shoppingList.forEach(function(item){
+        var li = document.createElement('li');
+        li.className = 'row' + (item.checked ? ' done' : '');
+
+        var chk = document.createElement('button');
+        chk.className = 'chk' + (item.checked ? ' checked' : '');
+        chk.setAttribute('aria-label', item.checked ? 'Označi kao nekupljeno' : 'Označi kao kupljeno');
+        chk.addEventListener('click', function(){ toggleChecked(item.id); });
+
+        var name = document.createElement('span');
+        name.className = 'item-name';
+        name.textContent = item.name;
+
+        var qty = document.createElement('span');
+        qty.className = 'item-qty';
+        qty.textContent = item.qty + ' ' + item.unit;
+
+        var del = document.createElement('button');
+        del.className = 'del';
+        del.setAttribute('aria-label', 'Ukloni ' + item.name);
+        del.textContent = '×';
+        del.addEventListener('click', function(){ removeItem(item.id); });
+
+        li.appendChild(chk);
+        li.appendChild(name);
+        li.appendChild(qty);
+        li.appendChild(del);
+        ul.appendChild(li);
+      });
+      els.listWrap.appendChild(ul);
+    }
+    var total = shoppingList.length;
+    var done = shoppingList.filter(function(i){ return i.checked; }).length;
+    els.stats.textContent = total === 0 ? '0 stavki' : (total + ' stavki • ' + done + ' kupljeno');
+  }
+
+  function validateAddButton(){
+    var hasName = !!els.selName.value;
+    var qtyVal = parseFloat(els.inQty.value);
+    els.btnAdd.disabled = !(hasName && qtyVal > 0);
+  }
+
+  function addToList(){
+    var name = els.selName.value;
+    var qty = parseFloat(els.inQty.value);
+    var unit = els.selUnit.value;
+    if(!name || !(qty > 0)) return;
+    shoppingList.push({
+      id: Date.now() + '-' + Math.random().toString(36).slice(2,7),
+      name: name, qty: qty, unit: unit, checked: false
+    });
+    els.inQty.value = '';
+    els.selName.value = '';
+    validateAddButton();
+    renderList();
+    saveList();
+    showToast(name + ' dodato na listu');
+  }
+
+  function toggleChecked(id){
+    shoppingList = shoppingList.map(function(i){
+      if(i.id === id) i.checked = !i.checked;
+      return i;
+    });
+    renderList();
+    saveList();
+  }
+
+  function removeItem(id){
+    shoppingList = shoppingList.filter(function(i){ return i.id !== id; });
+    renderList();
+    saveList();
+  }
+
+  function clearDone(){
+    var before = shoppingList.length;
+    shoppingList = shoppingList.filter(function(i){ return !i.checked; });
+    if(shoppingList.length === before){ showToast('Nema kupljenih stavki'); return; }
+    renderList();
+    saveList();
+    showToast('Kupljene stavke uklonjene');
+  }
+
+  function clearAll(){
+    if(shoppingList.length === 0) return;
+    if(!confirm('Obrisati celu listu za kupovinu?')) return;
+    shoppingList = [];
+    renderList();
+    saveList();
+    showToast('Lista je obrisana');
+  }
+
+  function addNewMasterItem(){
+    var val = els.inNewItem.value.trim();
+    if(!val) return;
+    var exists = masterItems.some(function(n){ return n.toLowerCase() === val.toLowerCase(); });
+    if(exists){
+      showToast('"' + val + '" je već na listi');
+    } else {
+      masterItems = sortUnique(masterItems.concat([val]));
+      saveMaster();
+      renderSelect();
+      els.selName.value = val;
+      validateAddButton();
+      showToast('"' + val + '" dodato u listu namirnica');
+    }
+    els.inNewItem.value = '';
+  }
+
+  els.selName.addEventListener('change', validateAddButton);
+  els.inQty.addEventListener('input', validateAddButton);
+  els.btnAdd.addEventListener('click', addToList);
+  els.btnClearDone.addEventListener('click', clearDone);
+  els.btnClearAll.addEventListener('click', clearAll);
+
+  els.toggleNew.addEventListener('click', function(){
+    var open = els.newItemBox.classList.toggle('open');
+    els.newItemHint.classList.toggle('open', open);
+    els.toggleNew.textContent = open ? '– Zatvori' : '+ Nema je na listi? Dodaj novu namirnicu';
+    if(open) els.inNewItem.focus();
+  });
+  els.btnNewItem.addEventListener('click', addNewMasterItem);
+  els.inNewItem.addEventListener('keydown', function(e){ if(e.key === 'Enter') addNewMasterItem(); });
+  els.inQty.addEventListener('keydown', function(e){ if(e.key === 'Enter' && !els.btnAdd.disabled) addToList(); });
+
+  loadData();
+})();
+</script>
+
+</body>
+</html>
